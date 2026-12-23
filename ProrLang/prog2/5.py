@@ -1,65 +1,65 @@
+#1
+# n, m = map(int, input().split())
+# p = list(map(float, input().split()))
 
+# while(m!=0):
+#     b = p.copy()
+#     for i in range(n):
+#         if(i == 0):
+#             p[0] = (2*b[0]+b[1])/3
+#         elif(i == n-1):
+#             p[n-1] = (2*b[n-1]+b[n-2])/3
+#         else:
+#             p[i] = (b[i-1]+b[i]+b[i+1])/3
+#     m-=1
+
+# print(*p)
+
+#2
 # n = int(input())
-# count = 0
-# num = 1
-# while count < n:
-#     num += 1
-#     d = 2
-#     while d * d <= num and num % d != 0:
-#         d += 1
-#     if d * d > num:
-#         count += 1
-# print(num)
+# p = list(map(int, input().split()))
 
-#2 
-# from sys import stdin
-#
-# n, *dresses = map(int, stdin.read().split())
-# seen = set()
-# for day, dress in enumerate(dresses, 1):
-#     seen.add(dress)
-#     if len(seen) == 3:
-#         print(day)
-#         break
-# else:
-#     print(n)
+# p.sort(key=lambda x: (abs(x)*2+1 if(x>0) else abs(x)*2))
 
-#3 
-# from string import ascii_lowercase
-#
+# print(*p)
+
+#3
 # s = input()
-# letter = max(ascii_lowercase, key=s.count)
-# print(s.replace(letter, ""))
+# n = int(input())
+# d = {}
 
-#4 
-# from sys import stdin
-#
-# n, *passwords = stdin.read().split()
-# rows = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"]
-# for password in passwords[:int(n)]:
-#     for row in rows:
-#         if not any(c in row for c in password):
-#             print("weak")
-#             break
-#     else:
-#         print("strong")
+# for i in range (n):
+#     key = input()
+#     z = input()
+#     d[key] = z
 
-#5 
-# from sys import stdin
-#
-# ranks = ["6", "7", "8", "9", "10", "Jack", "Queen", "King", "Ace"]
-# cards = iter(stdin.read().split())
-# trump = next(cards)
-# n = int(next(cards))
-#
-# result = []
-# for _ in range(n):
-#     rank1, suit1 = next(cards), next(cards)
-#     rank2, suit2 = next(cards), next(cards)
-#     if suit1 == suit2 and ranks.index(rank2) > ranks.index(rank1):
-#         result.append(1)
-#     elif suit2 == trump and suit1 != trump:
-#         result.append(1)
-#     else:
-#         result.append(0)
-# print(*result)
+# for i in range(1, len(s)):
+#     left=s[:i]
+#     right=s[i:]
+
+#     if(left in d and right in d): 
+#         print(d[left]+d[right])
+#         break
+
+#4
+# n, m = map(int, input().split())
+# a = []
+
+# for i in range(n):
+#     a.append(list(map(int, input().split())))
+
+# b = [[0] * n for i in range(m)]
+
+# for i in range(n):
+#     for j in range(m):
+#         b[j][i] = a[i][j]
+
+# for i in range(m):
+#     for j in range(n):
+#         print(b[i][j], end=" ")
+#     print()
+
+
+n, m = map(int,input().split())
+
+a = [list(input()) for i in range(n)]

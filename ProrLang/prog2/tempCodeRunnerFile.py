@@ -1,8 +1,8 @@
-n = int(input())
-h = list(map(int, input().split()))
-for i in range(n):
-    if h[i] >= 270:
-        print("Crash", i + 1)
-        break
-else:
-    print("No crash")
+n, m = map(int, input().split())
+# p = list(range(1,n+1))
+
+# for i in range(m):
+#     x, y = map(int, input().split())
+
+#     p[x-1], p[y-1] = p[y-1], p[x-1]
+# print(*p)

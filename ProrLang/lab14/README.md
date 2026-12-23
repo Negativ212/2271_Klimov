@@ -181,41 +181,22 @@ int main () {
 }
 ```
 
+![Задание 3 из лекции](03/lec36.png)
+
+Индекс в std::get&lt;i>(t) — параметр шаблона. Компилятор должен знать его значение, чтобы определить тип результата. Например, у этого кортежа элемент с индексом 0 имеет тип int, а с индексом 2 — double. Переменная цикла меняется во время выполнения. Для четырёх элементов можно явно указать индексы от 0 до 3.
+
 ```cpp
 #include <iostream>
-#include <vector>
-#include <set>
-#include <list>
-               
-template <typename T>
-auto range(const T &container) {
-    typename T::value_type emin = *container.begin();
-    typename T::value_type emax = *container.begin();
+#include <tuple>
 
-    for (const auto& x : container) {
-        if (x < emin)
-            emin = x;
-        if (x > emax)
-            emax = x;
-    }
-    return emax - emin;
-}
-
-int main () {
-    std::vector v1 ={1, 2, 3, 4, 5};
-    std::vector v2 ={1.1, 2.2, 3.3, 4.4, 5.5};
-    std::cout << range(v1) << ' ' << range(v2) << std::endl;
-    std::set s1 ={1 , 2, 3 , 4, 5};
-    std::set s2 ={1.1 , 2.2 , 3.3 , 4.4 , 5.5};
-    std::cout << range (s1) << ' ' << range(s2) << std::endl;
-    std::list l1 = {1, 2, 3, 4, 5};
-    std::list l2 = {1.1, 2.2, 3.3, 4.4, 5.5};
-    std::cout << range (l1) << ' ' << range(l2) << std::endl;
-    return 0;
+int main() {
+    std::tuple<int, int, double, double> t = {1, 2, 3.5, 4.5};
+    std::cout << std::get<0>(t) << ' ' << std::get<1>(t) << ' '
+              << std::get<2>(t) << ' ' << std::get<3>(t) << '\n';
 }
 ```
-![alt text](image.png)
 
+![Результат работы программы 3](03/image.png)
 
 ### Задание 4 **(2)**
 
@@ -230,6 +211,38 @@ std::vector <int> v(100, 0);
 std::vector v(100, 0);
 ```
 
+![Задание 4 из лекции](04/lec36.png)
+
+Рассмотрим объявления по отдельности.
+
+| Объявление | C++11 | C++17 | Объяснение |
+|---|---|---|---|
+| std::vector&lt;int> v(100); | Да | Да | Тип указан явно. Получаем 100 нулей. |
+| std::vector v(100); | Нет | Нет | Число 100 задаёт только размер. Тип элементов неизвестен. |
+| std::vector&lt;int> v(100, 0); | Да | Да | Указаны тип, размер и значение для заполнения. |
+| std::vector v(100, 0); | Нет | Да | С C++17 компилятор выводит тип элемента int из второго аргумента 0. |
+
+Для проверки дадим векторам разные имена и сравним их содержимое.
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> a(100);
+    // std::vector b(100);  // Cannot deduce the element type
+    std::vector<int> c(100, 0);
+    std::vector d(100, 0);
+
+    std::cout << "a.size() = " << a.size() << '\n';
+    std::cout << "c.size() = " << c.size() << '\n';
+    std::cout << "d.size() = " << d.size() << '\n';
+    std::cout << std::boolalpha << "a == c: " << (a == c)
+              << "\na == d: " << (a == d) << '\n';
+}
+```
+
+![Результат работы программы 4](04/image.png)
 
 ### Задание 5 **(3)**
 
@@ -263,6 +276,60 @@ int main () {
 }
 ```
 
+![Задание 5 из лекции](05/lec37.png)
+
+Цена — четвёртое поле кортежа, поэтому сравниваем std::get&lt;3>. При равных ценах std::stable_sort сохраняет исходный порядок записей. Марку читаем целой строкой, чтобы сохранить пробелы между словами.
+
+```cpp
+#include <algorithm>
+#include <fstream>
+#include <string>
+#include <tuple>
+#include <vector>
+
+int main() {
+    std::ifstream in("input.txt");
+    int n;
+    if (!(in >> n) || n < 0)
+        return 1;
+
+    using Car = std::tuple<std::string, int, int, long long>;
+    std::vector<Car> cars(n);
+    for (auto& [brand, year, mileage, price] : cars) {
+        if (!std::getline(in >> std::ws, brand) || !(in >> year >> mileage >> price))
+            return 1;
+    }
+
+    std::stable_sort(cars.begin(), cars.end(), [](const Car& a, const Car& b) {
+        return std::get<3>(a) < std::get<3>(b);
+    });
+
+    std::ofstream out("output.txt");
+    out << n << '\n';
+    for (const auto& [brand, year, mileage, price] : cars)
+        out << brand << '\n' << year << ' ' << mileage << ' ' << price << '\n';
+    return out.flush() ? 0 : 1;
+}
+```
+
+Пример input.txt
+
+```text
+4
+Toyota Camry
+2019 78000 2100000
+Lada Granta
+2021 43000 720000
+Kia Rio
+2018 95000 1150000
+Hyundai Solaris
+2017 89000 1150000
+```
+
+Содержимое output.txt после запуска
+
+![Результат работы программы 5](05/image.png)
+
 ### Задание 6 **(3)**
 
 *Напишите шаблонную функцию*
@@ -292,6 +359,41 @@ int main () {
     return 0;
 }
 ```
+
+```cpp
+#include <iostream>
+#include <vector>
+#include <set>
+#include <list>
+               
+template <typename T>
+auto range(const T &container) {
+    typename T::value_type emin = *container.begin();
+    typename T::value_type emax = *container.begin();
+
+    for (const auto& x : container) {
+        if (x < emin)
+            emin = x;
+        if (x > emax)
+            emax = x;
+    }
+    return emax - emin;
+}
+
+int main () {
+    std::vector v1 ={1, 2, 3, 4, 5};
+    std::vector v2 ={1.1, 2.2, 3.3, 4.4, 5.5};
+    std::cout << range(v1) << ' ' << range(v2) << std::endl;
+    std::set s1 ={1 , 2, 3 , 4, 5};
+    std::set s2 ={1.1 , 2.2 , 3.3 , 4.4 , 5.5};
+    std::cout << range (s1) << ' ' << range(s2) << std::endl;
+    std::list l1 = {1, 2, 3, 4, 5};
+    std::list l2 = {1.1, 2.2, 3.3, 4.4, 5.5};
+    std::cout << range (l1) << ' ' << range(l2) << std::endl;
+    return 0;
+}
+```
+![alt text](06/image.png)
 
 
 ### Задание 7 **(3)**
@@ -330,6 +432,47 @@ constexpr inline T ipow (int N, T x){
         return ipow (N/2 , x*x) * x;
 }
 ```
+
+![Задание 7 из лекции](07/lec39.png)
+
+1. При целом N >= 1 обе функции вычисляют одну и ту же степень, если промежуточные результаты представимы в выбранном типе. При N = 0 в исходных функциях нет условия остановки.
+2. В первой функции показатель задаётся параметром шаблона. Компилятор выбирает ветвь if constexpr для каждого значения N. Во второй показатель передаётся обычным аргументом. Обе функции могут вычисляться при компиляции, если аргументы известны и вызов используется в константном выражении.
+3. Вторая функция принимает показатель, введённый с клавиатуры. Для одного типа основания достаточно одной специализации.
+4. В первой функции выбор ветви уже сделан при компиляции. Это упрощает встраивание вызовов, но может увеличить размер кода.
+5. В первой функции рекурсивно создаются специализации шаблона с меньшими показателями. Вторая рекурсивно вызывает себя. В обоих случаях показатель делится пополам на каждом шаге.
+
+```cpp
+#include <iostream>
+
+template <int N, typename T>
+constexpr __attribute__((always_inline)) T ipow(T x) {
+    static_assert(N > 0);
+    if constexpr (N == 1)
+        return x;
+    else if constexpr (N % 2 == 0)
+        return ipow<N / 2>(x * x);
+    else
+        return ipow<N / 2>(x * x) * x;
+}
+
+template <typename T>
+constexpr inline T ipow(int N, T x) {
+    if (N == 1)
+        return x;
+    if (N % 2 == 0)
+        return ipow(N / 2, x * x);
+    return ipow(N / 2, x * x) * x;
+}
+
+int main() {
+    std::cout << "x^N     ipow<N>(x)  ipow(N, x)\n";
+    std::cout << "2^5     " << ipow<5>(2) << "          " << ipow(5, 2) << '\n';
+    std::cout << "0.5^4   " << ipow<4>(0.5) << "      " << ipow(4, 0.5) << '\n';
+}
+```
+
+![Результат работы программы 7](07/image.png)
+
 ### Задание 8 **(3)**
 
 *Запишите шаблонный класс* **numerator** *с одним шаблонным
@@ -361,6 +504,60 @@ int numerator<T>::count = 0;
 шаблонными параметрами. Проверьте, как работает нумерация. В
 частности, является ли нумерация объектов с разными типами сквозной. Объясните результаты.*
 
+![Задание 8 из лекции](08/lec40.png)
+
+![Продолжение задания 8](08/lec41.png)
+
+У каждой специализации класса своё статическое поле count. Выражение id(count++) присваивает объекту текущее значение счётчика, затем увеличивает его на единицу. Вектор назван v, поскольку имя x уже занято.
+
+```cpp
+#include <iostream>
+#include <vector>
+
+template <typename T>
+class numerator {
+    int id;
+    T value;
+
+public:
+    static int count;
+
+    numerator(T v) : id(count++), value(v) {}
+    numerator(const numerator& other) : id(count++), value(other.value) {}
+
+    numerator& operator=(const numerator& other) {
+        value = other.value;
+        return *this;
+    }
+
+    int getid() const { return id; }
+    const T& getval() const { return value; }
+};
+
+template <typename T>
+int numerator<T>::count = 0;
+
+int main() {
+    numerator x = 10, y = 20;
+    numerator a = 1.5, b = 2.5;
+    std::cout << "int x: " << x.getid() << ' ' << x.getval() << '\n';
+    std::cout << "int y: " << y.getid() << ' ' << y.getval() << '\n';
+    std::cout << "double a: " << a.getid() << ' ' << a.getval() << '\n';
+    std::cout << "double b: " << b.getid() << ' ' << b.getval() << '\n';
+
+    numerator<int> copy = x;
+    std::cout << "copy of x: " << copy.getid() << ' ' << copy.getval() << '\n';
+    std::vector<numerator<int>> v = {5, 4, 3, 2, 1};
+    for (const auto& item : v)
+        std::cout << "id = " << item.getid() << ", value = " << item.getval() << '\n';
+    std::cout << "int count = " << numerator<int>::count << '\n';
+    std::cout << "double count = " << numerator<double>::count << '\n';
+}
+```
+
+![Результат работы программы 8](08/image.png)
+
+Нумерация не сквозная. Объекты x и y получили номера 0 и 1. У a и b другой тип, поэтому номера снова 0 и 1. Копия x получила номер 2. При присваивании меняется только значение, номер объекта сохраняется.
 
 ## Дополнительные задания
 
